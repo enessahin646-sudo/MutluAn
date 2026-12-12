@@ -1,0 +1,12 @@
+'use client';
+import Link from 'next/link';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import { createClient } from '@/lib/supabase/client';
+
+export default function SignupPage() {
+  const [name,setName]=useState(''); const [email,setEmail]=useState(''); const [password,setPassword]=useState('');
+  const [error,setError]=useState(''); const [success,setSuccess]=useState(false); const [busy,setBusy]=useState(false);
+  async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError('');const supabase=createClient();const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:`${window.location.origin}/auth/callback`}});setBusy(false);if(error){setError(error.message.includes('already registered')?'Bu e-posta adresiyle daha önce hesap oluşturulmuş.':'Kayıt oluşturulamadı. Bilgilerinizi kontrol edip tekrar deneyin.');return;}setSuccess(true);}
+  return <main className="auth-shell"><Link className="brand auth-brand" href="/">MutluAn<span>✳</span></Link><section className="auth-card"><span className="eyebrow">MUTLUAN AİLESİNE KATILIN</span><h1>Güzel anılar burada başlar.</h1><p>Hesabınızı oluşturun, davetiyenizi hazırlamaya başlayın.</p>{success?<div className="success-panel"><h3>E-posta kutunuzu kontrol edin.</h3><p>Hesabınızı etkinleştirmek için gönderdiğimiz doğrulama bağlantısına tıklayın. Bağlantıdan sonra giriş yapabilirsiniz.</p><Link className="button dark auth-submit" href="/giris">Giriş sayfasına dön</Link></div>:<form onSubmit={submit} className="auth-form"><label>Adınız soyadınız<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Ad Soyad" autoComplete="name"/></label><label>E-posta adresi<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="ornek@mail.com" autoComplete="email"/></label><label>Şifre<input type="password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)} placeholder="En az 8 karakter" autoComplete="new-password"/></label>{error&&<div className="form-error">{error}</div>}<button className="button dark auth-submit" disabled={busy}>{busy?'Hesap oluşturuluyor…':'Hesap oluştur'}</button><small>Hesap oluşturarak kullanım ve gizlilik koşullarını kabul etmiş olursunuz. Koşullar yayına çıkmadan önce tamamlanmalıdır.</small></form>}<div className="auth-foot">Zaten hesabınız var mı? <Link href="/giris">Giriş yapın</Link></div></section><small className="auth-note">Her davetin bir MutluAn'ı var.</small></main>;
+}
